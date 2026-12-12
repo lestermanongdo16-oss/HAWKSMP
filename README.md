@@ -45,6 +45,7 @@ Slash commands are registered to `GUILD_ID`. The bot logs in with guild-only int
 
 ## API and addon integration
 
+- `GET /health` is an unauthenticated health check for Render/Railway probes.
 - `GET /api/teams` returns the complete `data.json` document and is public.
 - `POST /api/kills` accepts `{ "teams": [{ "id": "yellow", "name": "Hearts of the Hawk", "kills": 12 }] }`.
 - `POST /api/admin` is used by the bot for roster management.

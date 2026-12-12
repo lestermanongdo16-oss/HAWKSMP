@@ -220,6 +220,10 @@ function createServer({ dataPath = path.join(__dirname, "..", "data.json"), apiK
       return;
     }
     const url = new URL(request.url, "http://localhost");
+    if (request.method === "GET" && url.pathname === "/health") {
+      jsonResponse(response, 200, { ok: true, status: "ok" });
+      return;
+    }
     if (request.method === "GET" && url.pathname === "/api/teams") {
       try {
         const data = await readData(dataPath);

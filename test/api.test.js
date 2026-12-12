@@ -39,6 +39,12 @@ async function post(route, body, key = API_KEY) {
   });
 }
 
+test("health endpoint returns a successful status without authentication", async () => {
+  const response = await fetch(`${baseUrl}/health`);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, status: "ok" });
+});
+
 test("public GET returns the exact six-team data document", async () => {
   const response = await fetch(`${baseUrl}/api/teams`);
   const data = await response.json();
