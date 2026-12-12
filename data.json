@@ -1,14 +1,14 @@
 {
-  "updated": 1730000000000,
+  "updated": null,
   "teams": [
     {
       "id": "yellow",
       "name": "Hearts of the Hawk",
       "kills": 12,
       "players": [
-        { "name": "Stevie", "tier": "HT2", "java": "Stevie" },
-        { "name": "Alex", "tier": "A", "java": "Alex" },
-        { "name": "Sunfire", "tier": "", "java": false }
+        { "name": "Stevie", "tier": "HT1" },
+        { "name": "Alex", "tier": "LT2" },
+        { "name": "Sunfire", "tier": "HT3" }
       ]
     },
     {
@@ -16,9 +16,9 @@
       "name": "Eyes of the Hawk",
       "kills": 9,
       "players": [
-        { "name": "Nova", "tier": "LT1", "java": "Nova" },
-        { "name": "Ember", "tier": "B", "java": "Ember" },
-        { "name": "Pixel", "tier": "", "java": false }
+        { "name": "Nova", "tier": "HT2" },
+        { "name": "Ember", "tier": "LT3" },
+        { "name": "Pixel", "tier": "LT4" }
       ]
     },
     {
@@ -26,10 +26,10 @@
       "name": "Wings of the Hawk",
       "kills": 7,
       "players": [
-        { "name": "Frost", "tier": "HT3", "java": "Frost" },
-        { "name": "Kai", "tier": "C", "java": "Kai" },
-        { "name": "Raven", "tier": "", "java": false },
-        { "name": "Sora", "tier": "LT4", "java": "Sora" }
+        { "name": "Frost", "tier": "HT1" },
+        { "name": "Kai", "tier": "HT3" },
+        { "name": "Raven", "tier": "LT1" },
+        { "name": "Sora", "tier": "LT5" }
       ]
     },
     {
@@ -37,9 +37,9 @@
       "name": "Talons of the Hawk",
       "kills": 11,
       "players": [
-        { "name": "Blaze", "tier": "HT1", "java": "Blaze" },
-        { "name": "Talon", "tier": "A", "java": "Talon" },
-        { "name": "Ash", "tier": "", "java": false }
+        { "name": "Blaze", "tier": "HT2" },
+        { "name": "Talon", "tier": "LT2" },
+        { "name": "Ash", "tier": "HT4" }
       ]
     },
     {
@@ -47,11 +47,11 @@
       "name": "Shadow of the Hawk",
       "kills": 5,
       "players": [
-        { "name": "Night", "tier": "LT2", "java": "Night" },
-        { "name": "Vex", "tier": "D", "java": "Vex" },
-        { "name": "Luna", "tier": "", "java": false },
-        { "name": "Ghost", "tier": "F", "java": "Ghost" },
-        { "name": "Shade", "tier": "LT5", "java": "Shade" }
+        { "name": "Night", "tier": "HT1" },
+        { "name": "Vex", "tier": "LT1" },
+        { "name": "Luna", "tier": "HT2" },
+        { "name": "Ghost", "tier": "LT3" },
+        { "name": "Shade", "tier": "HT5" }
       ]
     },
     {
@@ -59,13 +59,21 @@
       "name": "Storm of the Hawk",
       "kills": 3,
       "players": [
-        { "name": "Cedar", "tier": "B", "java": "Cedar" },
-        { "name": "Moss", "tier": "", "java": false }
+        { "name": "Cedar", "tier": "LT4" },
+        { "name": "Moss", "tier": "HT4" }
       ]
     }
   ],
   "undrafted": [
-    { "name": "shane1521", "tier": "C" },
-    { "name": "River", "tier": "", "java": false }
+    {
+      "name": "shane1521",
+      "tier": "D",
+      "avatar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABtklEQVR4nO2avUrDUBzFE70RaloDFZ0c1MVFnFTURRQLiiA4KL6Dm7o6+Aq+gL6BUD9AF3Hp5AuIi3X1A8QmkSZSd4dz0VoOeM9vPcnNL4c/XG4bf3/7oOUBimERxV5UimBuI8uztu5P0gTmjbgB8662nv4PUAFsATYqgC3ARgWwBdiYMArxFTmObfv4UmUQ5vXHOszv7wpYwILt/ZyfABXAFmCjAtgCbFQAW4CNid9ieIFtH7Wdx6vVh586fX8CTFsG/pzh2d7P+QlQAWwBNiqALcBGBbAF2PgrQ+NwI+01PXCBpzSF+UABn+eTvAnzOPvs6PrOT4AKYAuwUQFsATYqgC3Axtj2Wc/D++izj/8XCPNumNue3+n1nZ8AFcAWYKMC2AJsVABbgI2x7bOzixWYf9xew/zw6Bjm7y+vMN/d24H5xOQCzE+vLmDu/ASoALYAGxXAFmCjAtgCbExfE5+nt9aWYT48gr/HD4IA5qX+Msw3N6ZgPj06D/Obs0uYOz8BKoAtwEYFsAXYqAC2ABt/pjyGP7SzcFI7/yuXX7E+t9rW/c5PgApgC7BRAWwBNiqALcDmC4RFWcTnn3HNAAAAAElFTkSuQmCC"
+    },
+    {
+      "name": "zXanderCD",
+      "tier": "S",
+      "java": false
+    }
   ]
 }
