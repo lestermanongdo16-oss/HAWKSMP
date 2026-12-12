@@ -1,0 +1,41 @@
+{
+  "updated": 1730000000000,
+  "teams": [
+    {
+      "id": "yellow",
+      "name": "Hearts of the Hawk",
+      "kills": 12,
+      "players": ["Stevie", "Alex", "Sunfire"]
+    },
+    {
+      "id": "pink",
+      "name": "Eyes of the Hawk",
+      "kills": 9,
+      "players": ["Nova", "Ember", "Pixel"]
+    },
+    {
+      "id": "blue",
+      "name": "Wings of the Hawk",
+      "kills": 7,
+      "players": ["Frost", "Kai", "Raven", "Sora"]
+    },
+    {
+      "id": "red",
+      "name": "Talons of the Hawk",
+      "kills": 11,
+      "players": ["Blaze", "Talon", "Ash"]
+    },
+    {
+      "id": "purple",
+      "name": "Shadow of the Hawk",
+      "kills": 5,
+      "players": ["Night", "Vex", "Luna", "Ghost", "Shade"]
+    },
+    {
+      "id": "green",
+      "name": "Storm of the Hawk",
+      "kills": 3,
+      "players": ["Cedar", "Moss"]
+    }
+  ]
+}
