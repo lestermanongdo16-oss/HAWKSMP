@@ -5,37 +5,67 @@
       "id": "yellow",
       "name": "Hearts of the Hawk",
       "kills": 12,
-      "players": ["Stevie", "Alex", "Sunfire"]
+      "players": [
+        { "name": "Stevie", "tier": "HT2", "java": "Stevie" },
+        { "name": "Alex", "tier": "A", "java": "Alex" },
+        { "name": "Sunfire", "tier": "", "java": false }
+      ]
     },
     {
       "id": "pink",
       "name": "Eyes of the Hawk",
       "kills": 9,
-      "players": ["Nova", "Ember", "Pixel"]
+      "players": [
+        { "name": "Nova", "tier": "LT1", "java": "Nova" },
+        { "name": "Ember", "tier": "B", "java": "Ember" },
+        { "name": "Pixel", "tier": "", "java": false }
+      ]
     },
     {
       "id": "blue",
       "name": "Wings of the Hawk",
       "kills": 7,
-      "players": ["Frost", "Kai", "Raven", "Sora"]
+      "players": [
+        { "name": "Frost", "tier": "HT3", "java": "Frost" },
+        { "name": "Kai", "tier": "C", "java": "Kai" },
+        { "name": "Raven", "tier": "", "java": false },
+        { "name": "Sora", "tier": "LT4", "java": "Sora" }
+      ]
     },
     {
       "id": "red",
       "name": "Talons of the Hawk",
       "kills": 11,
-      "players": ["Blaze", "Talon", "Ash"]
+      "players": [
+        { "name": "Blaze", "tier": "HT1", "java": "Blaze" },
+        { "name": "Talon", "tier": "A", "java": "Talon" },
+        { "name": "Ash", "tier": "", "java": false }
+      ]
     },
     {
       "id": "purple",
       "name": "Shadow of the Hawk",
       "kills": 5,
-      "players": ["Night", "Vex", "Luna", "Ghost", "Shade"]
+      "players": [
+        { "name": "Night", "tier": "LT2", "java": "Night" },
+        { "name": "Vex", "tier": "D", "java": "Vex" },
+        { "name": "Luna", "tier": "", "java": false },
+        { "name": "Ghost", "tier": "F", "java": "Ghost" },
+        { "name": "Shade", "tier": "LT5", "java": "Shade" }
+      ]
     },
     {
       "id": "green",
       "name": "Storm of the Hawk",
       "kills": 3,
-      "players": ["Cedar", "Moss"]
+      "players": [
+        { "name": "Cedar", "tier": "B", "java": "Cedar" },
+        { "name": "Moss", "tier": "", "java": false }
+      ]
     }
+  ],
+  "undrafted": [
+    { "name": "shane1521", "tier": "C" },
+    { "name": "River", "tier": "", "java": false }
   ]
 }

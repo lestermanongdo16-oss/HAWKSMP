@@ -207,6 +207,8 @@
     .player-list li:last-child { border-bottom: 0; }
     .player-list li::before { content: "■"; margin-right: 9px; color: var(--team, var(--gold)); font-size: 10px; }
     .open-slot { color: var(--muted); font-style: italic; }
+    .roster-player img { width: 24px; height: 24px; margin-right: 8px; object-fit: cover; image-rendering: pixelated; border: 1px solid var(--team, var(--gold)); }
+    .roster-player small { margin-left: auto; color: var(--muted); font-size: 15px; }
 
     .error-box {
       display: none;
@@ -319,7 +321,9 @@
         const team = supplied.get(config.id);
         const kills = Number.isFinite(Number(team?.kills)) ? Math.max(0, Number(team.kills)) : 0;
         const players = Array.isArray(team?.players)
-          ? team.players.filter((player) => typeof player === "string").slice(0, 5)
+          ? team.players.map((player) => typeof player === "string" ? { name: player } : player)
+            .filter((player) => player && typeof player.name === "string")
+            .slice(0, 5)
           : [];
         return { ...config, kills, players };
       });
@@ -449,9 +453,15 @@
               </div>
             </header>
             <ul class="player-list">
-              ${slots.map((player) => player
-                ? `<li>${escapeHtml(player)}</li>`
-                : `<li class="open-slot">Open slot</li>`).join("")}
+              ${slots.map((player) => {
+                if (!player) return `<li class="open-slot">Open slot</li>`;
+                const avatar = typeof player.avatar === "string" && /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(player.avatar)
+                  ? player.avatar
+                  : typeof player.java === "string" && /^[A-Za-z0-9_]{3,16}$/.test(player.java)
+                    ? `https://mc-heads.net/avatar/${encodeURIComponent(player.java)}/32`
+                    : "";
+                return `<li class="roster-player">${avatar ? `<img src="${escapeHtml(avatar)}" alt="" width="24" height="24">` : ""}<span>${escapeHtml(player.name)}</span>${player.tier ? `<small>${escapeHtml(player.tier)}</small>` : ""}</li>`;
+              }).join("")}
             </ul>
           </article>`;
       }).join("");

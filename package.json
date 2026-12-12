@@ -1,0 +1,20 @@
+{
+  "name": "hawk-smp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HAWK SMP Discord bot, leaderboard API, and static website",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start:api": "node -r dotenv/config api/server.js",
+    "start:bot": "node bot/index.js",
+    "deploy-commands": "node bot/deploy-commands.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "discord.js": "^14.19.3",
+    "dotenv": "^16.4.7",
+    "sharp": "^0.33.5"
+  }
+}
