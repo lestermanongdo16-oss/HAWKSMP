@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0d12">
+  <title>HAWK SMP</title>
+  <meta name="description" content="Join HAWK SMP, a community-driven Minecraft Bedrock survival experience.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 3 43 14v20L24 45 5 34V14Z' fill='%23c9ff3d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="HAWK SMP home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <path d="M24 3 43 14v20L24 45 5 34V14L24 3Z" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="m24 10 11 6v14l-11 8-11-8V16l11-6Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>HAWK SMP</span>
+      </a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span>
+      </button>
+      <div class="nav-links" id="nav-links">
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#rules">Rules</a>
+        <a href="#community">Community</a>
+      </div>
+      <a class="nav-cta" href="#join">Join server <span>↗</span></a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Season 01 is live</p>
+        <h1>BUILD YOUR<br><em>LEGACY.</em></h1>
+        <p class="hero-description">A next-generation Minecraft Bedrock survival world. Build, explore, and forge your story alongside a thriving community.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#join">Play now <span>→</span></a>
+          <a class="button button-secondary" href="#about">Explore the SMP</a>
+        </div>
+      </div>
+
+      <div class="server-card">
+        <div class="server-card-top">
+          <div>
+            <p class="card-label">Server status</p>
+            <div class="status"><span></span> Online</div>
+          </div>
+          <div class="server-icon">H</div>
+        </div>
+        <div class="server-address">
+          <div>
+            <p>Server address</p>
+            <strong id="server-address">Set in server config</strong>
+          </div>
+          <button class="copy-button" type="button" data-copy="Set in server config" aria-label="Copy server address">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+          </button>
+        </div>
+        <div class="server-meta">
+          <div><span>Platform</span><strong>Bedrock</strong></div>
+          <div><span>Season</span><strong>01</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ticker" aria-label="Server highlights">
+      <div class="ticker-track">
+        <span>Survival</span><i>◆</i><span>Economy</span><i>◆</i><span>Land Claims</span><i>◆</i><span>Weekly Events</span><i>◆</i><span>Community</span><i>◆</i>
+        <span>Survival</span><i>◆</i><span>Economy</span><i>◆</i><span>Land Claims</span><i>◆</i><span>Weekly Events</span><i>◆</i><span>Community</span><i>◆</i>
+      </div>
+    </section>
+
+    <section class="about section" id="about">
+      <div class="section-heading">
+        <p class="eyebrow"><span></span> The experience</p>
+        <h2>MORE THAN<br>A <em>SMP.</em></h2>
+      </div>
+      <div class="about-content">
+        <p>HAWK SMP is where survival meets community. Create bases with friends, establish thriving towns, trade valuable resources, and leave your mark on a world that evolves with every player.</p>
+        <a class="text-link" href="#features">Discover the world <span>→</span></a>
+      </div>
+    </section>
+
+    <section class="features section" id="features">
+      <article class="feature-card feature-large">
+        <div class="feature-number">01</div>
+        <div>
+          <p>Protected building</p>
+          <h3>CLAIM YOUR<br>HOME</h3>
+        </div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-number">02</div>
+        <div>
+          <p>Server economy</p>
+          <h3>TRADE &<br>PROSPER</h3>
+        </div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-number">03</div>
+        <div>
+          <p>Community events</p>
+          <h3>PLAY<br>TOGETHER</h3>
+        </div>
+      </article>
+    </section>
+
+    <section class="rules section" id="rules">
+      <div class="rules-heading">
+        <p class="eyebrow"><span></span> Community standards</p>
+        <h2>KEEP IT<br><em>FAIR.</em></h2>
+      </div>
+      <ol class="rule-list">
+        <li><span>01</span><div><h3>Respect every player</h3><p>No harassment, discrimination, or disruptive behavior.</p></div></li>
+        <li><span>02</span><div><h3>Build with integrity</h3><p>No griefing, stealing, or unauthorized editing.</p></div></li>
+        <li><span>03</span><div><h3>Keep the world fair</h3><p>No cheats, exploits, hacks, or unfair advantages.</p></div></li>
+        <li><span>04</span><div><h3>Follow staff decisions</h3><p>Ask for help if a situation needs clarification.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="join section" id="join">
+      <p class="eyebrow"><span></span> Ready to join?</p>
+      <h2>YOUR STORY<br>STARTS <em>NOW.</em></h2>
+      <div class="join-card">
+        <div>
+          <span>Server address</span>
+          <strong id="join-address">Set in server config</strong>
+        </div>
+        <button class="button button-primary copy-button" type="button" data-copy="Set in server config">Copy address <span>→</span></button>
+      </div>
+    </section>
+
+    <section class="community" id="community">
+      <p>Find us on Discord</p>
+      <a href="#" aria-label="Join the HAWK SMP Discord">Join the community <span>↗</span></a>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><path d="M24 3 43 14v20L24 45 5 34V14L24 3Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m24 10 11 6v14l-11 8-11-8V16l11-6Z" fill="currentColor"/></svg>
+      </span>
+      <span>HAWK SMP</span>
+    </a>
+    <p>© <span id="year"></span> HAWK SMP. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
