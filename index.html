@@ -96,7 +96,7 @@ function img(p,s){if(p.java===false&&!p.avatar)return"";const u=p.avatar||"https
 let und = [];
 let last = null, shown = {}, cur = [];
 const TC={1:"#ffd447",2:"#d5dbe3",3:"#e08a4a",4:"#6ec1ff",5:"#8ee08e"};
-function tierInfo(t){const s=String(t||"").trim().toUpperCase(),m=s.match(/^(HT|LT)\s*([1-5])$/);
+function tierInfo(t){const s=(Array.isArray(t)?t.join(", "):String(t||"")).trim().toUpperCase(),m=s.match(/^(HT|LT)\s*([1-5])$/);
   if(m)return{short:m[1]+m[2],label:(m[1]==="HT"?"High Tier ":"Low Tier ")+m[2],color:TC[m[2]]};
   const L=s.match(/^([SABCDF])(\s*-?\s*TIER)?$/),LC={S:"#ffd447",A:"#ff7a59",B:"#6ec1ff",C:"#8ee08e",D:"#c9a27a",F:"#8a8a8a"};
   if(L)return{short:L[1],label:L[1]+" Tier",color:LC[L[1]]};

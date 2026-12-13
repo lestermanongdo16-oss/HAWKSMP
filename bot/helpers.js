@@ -36,6 +36,11 @@ function teamLabel(team) {
   return `${team.emoji} ${team.name}`;
 }
 
+function formatTier(tier) {
+  if (Array.isArray(tier)) return tier.length ? tier.join(", ") : "Unranked";
+  return tier || "Unranked";
+}
+
 function teamColor(team) {
   return team ? Number.parseInt(team.color.slice(1), 16) : 0xbd8b24;
 }
@@ -111,6 +116,7 @@ module.exports = {
   autocompletePlayers,
   autocompleteTeams,
   embed,
+  formatTier,
   getPlayer,
   isAdmin,
   replyAdminDenied,

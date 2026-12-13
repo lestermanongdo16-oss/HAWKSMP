@@ -18,7 +18,10 @@ function defaultData() {
 }
 
 function validateTier(tier) {
-  return typeof tier === "string" && VALID_TIERS.has(tier);
+  if (typeof tier === "string") return VALID_TIERS.has(tier);
+  return Array.isArray(tier) && tier.length <= VALID_TIERS.size - 1 &&
+    new Set(tier).size === tier.length &&
+    tier.every((value) => typeof value === "string" && value !== "" && VALID_TIERS.has(value));
 }
 
 function validName(name) {
@@ -77,7 +80,8 @@ function ensureDataShape(data) {
   }
   for (const player of [...data.teams.flatMap((team) => team.players), ...data.undrafted]) {
     if (!player || typeof player.name !== "string" || !validName(player.name) ||
-        (Object.hasOwn(player, "tier") && !validateTier(player.tier))) {
+        (Object.hasOwn(player, "tier") && !validateTier(player.tier)) ||
+        (Object.hasOwn(player, "discordId") && !/^\d{17,20}$/.test(player.discordId))) {
       throw new Error("Stored data.json has an invalid player");
     }
   }
@@ -147,12 +151,20 @@ function applyAdminAction(data, body) {
   if (typeof action !== "string") throw apiError("Action is required");
 
   if (action === "add_player") {
-    const { name, team = null, tier = "" } = body;
+    const { name, team = null, tier = "", discordId } = body;
     if (!validName(name)) throw apiError("Name must be 3-20 letters, numbers, underscores, periods, or spaces");
-    if (!validateTier(tier)) throw apiError("Tier must be empty, S/A/B/C/D/F, or HT1-HT5/LT1-LT5");
+    if (!validateTier(tier)) throw apiError("Tier must be empty, one valid tier, or an array of valid tiers");
+    if (discordId !== undefined && (typeof discordId !== "string" || !/^\d{17,20}$/.test(discordId))) {
+      throw apiError("Discord ID must be a valid user ID");
+    }
     if (team !== null && !TEAM_IDS.has(team)) throw apiError("Unknown team");
     if (findPlayer(data, name)) throw apiError("A player with that name already exists", 409);
+    if (discordId && [...data.teams.flatMap((item) => item.players), ...data.undrafted]
+      .some((item) => item.discordId === discordId)) {
+      throw apiError("That Discord account is already linked to a player", 409);
+    }
     const player = { name, tier };
+    if (discordId) player.discordId = discordId;
     if (team === null) data.undrafted.push(player);
     else {
       const target = data.teams.find((item) => item.id === team);

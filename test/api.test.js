@@ -82,6 +82,8 @@ test("admin actions enforce unique names, team capacity, and valid tiers", async
 
   const invalidTier = await post("/api/admin", { action: "add_player", name: "Morgan", team: "yellow", tier: "HT6" });
   assert.equal(invalidTier.status, 400);
+  const invalidTierList = await post("/api/admin", { action: "add_player", name: "Morgan", team: "yellow", tier: ["HT1", "HT1"] });
+  assert.equal(invalidTierList.status, 400);
   const newlineName = await post("/api/admin", { action: "add_player", name: "Morgan\n", team: null });
   assert.equal(newlineName.status, 400);
   const newlineTier = await post("/api/admin", { action: "add_player", name: "Morgan", team: null, tier: "S\n" });
@@ -92,6 +94,32 @@ test("admin actions enforce unique names, team capacity, and valid tiers", async
   await fs.writeFile(dataPath, JSON.stringify(full));
   const capacity = await post("/api/admin", { action: "add_player", name: "Morgan", team: "yellow" });
   assert.equal(capacity.status, 409);
+});
+
+test("add_player stores a Discord member and multiple tiers", async () => {
+  const discordId = "123456789012345678";
+  const added = await post("/api/admin", {
+    action: "add_player",
+    name: "Morgan",
+    team: "yellow",
+    tier: ["S", "HT2", "LT4"],
+    discordId
+  });
+  const data = (await added.json()).data;
+  assert.equal(added.status, 200);
+  assert.deepEqual(data.teams[0].players[0], {
+    name: "Morgan",
+    tier: ["S", "HT2", "LT4"],
+    discordId
+  });
+
+  const duplicateDiscord = await post("/api/admin", {
+    action: "add_player",
+    name: "Another",
+    team: "pink",
+    discordId
+  });
+  assert.equal(duplicateDiscord.status, 409);
 });
 
 test("admin endpoint requires the API key and validates kill totals", async () => {

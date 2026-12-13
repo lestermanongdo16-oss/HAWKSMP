@@ -1,7 +1,7 @@
 "use strict";
 
 const { AttachmentBuilder, SlashCommandBuilder } = require("discord.js");
-const { autocompletePlayers, embed, getPlayer } = require("../helpers");
+const { autocompletePlayers, embed, formatTier, getPlayer } = require("../helpers");
 
 module.exports = {
   adminOnly: false,
@@ -18,7 +18,7 @@ module.exports = {
 
     const { player, team } = result;
     const card = embed(player.name, [
-      `**Tier:** ${player.tier || "Unranked"}`,
+      `**Tier:** ${formatTier(player.tier)}`,
       `**Team:** ${team ? `${team.emoji} ${team.name}` : "Undrafted"}`
     ].join("\n"), team);
     const options = {};

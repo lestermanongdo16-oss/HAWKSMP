@@ -1,7 +1,7 @@
 "use strict";
 
 const { SlashCommandBuilder } = require("discord.js");
-const { apiRequest, embed, teams } = require("../helpers");
+const { apiRequest, embed, formatTier, teams } = require("../helpers");
 
 module.exports = {
   adminOnly: false,
@@ -15,7 +15,7 @@ module.exports = {
     for (const config of teams) {
       const team = data.teams.find((item) => item.id === config.id);
       const members = team.players.length
-        ? team.players.map((player) => `• ${player.name}${player.tier ? ` (${player.tier})` : ""}`).join("\n")
+        ? team.players.map((player) => `• ${player.name} (${formatTier(player.tier)})`).join("\n")
         : "No players yet";
       card.addFields({
         name: `${config.emoji} ${config.name} · ${team.kills} kills`,
