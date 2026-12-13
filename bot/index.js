@@ -75,7 +75,13 @@ client.on("interactionCreate", async (interaction) => {
   try {
     await command.execute(interaction);
   } catch (error) {
-    console.error(`Command /${command.data.name} failed:`, error.message);
+    console.error(`Command /${command.data.name} failed:`, error.stack || error);
+    if (error.rawError) {
+      console.error(`Command /${command.data.name} Discord API details:`, JSON.stringify(error.rawError));
+    }
+    if (error.errors) {
+      console.error(`Command /${command.data.name} validation details:`, JSON.stringify(error.errors));
+    }
     await require("./helpers").replyError(interaction, error, true);
   }
 });
