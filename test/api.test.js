@@ -177,3 +177,48 @@ test("POST requests larger than 200 KB are rejected", async () => {
   const response = await post("/api/admin", "x".repeat(200 * 1024 + 1));
   assert.equal(response.status, 413);
 });
+
+test("countdown can be set, appears in the public data, and can be stopped", async () => {
+  const endsAt = Date.now() + 86_400_000;
+  let response = await post("/api/admin", { action: "set_countdown", endsAt, title: "SMP starts in" });
+  assert.equal(response.status, 200);
+  const data = await (await fetch(`${baseUrl}/api/teams`)).json();
+  assert.equal(data.countdown.endsAt, endsAt);
+  assert.equal((await post("/api/admin", { action: "set_countdown", endsAt: Date.now() - 1000 })).status, 400);
+  response = await post("/api/admin", { action: "stop_countdown" });
+  assert.equal(response.status, 200);
+  assert.equal((await (await fetch(`${baseUrl}/api/teams`)).json()).countdown, undefined);
+  assert.equal((await post("/api/admin", { action: "stop_countdown" })).status, 404);
+});
+
+test("clear_teams empties every team, zeroes kills, and keeps undrafted players", async () => {
+  const initial = defaultData();
+  initial.teams[0].players = [{ name: "Stevie", tier: "HT1" }];
+  initial.teams[0].kills = 7;
+  initial.teams[0].leader = "Stevie";
+  initial.undrafted = [{ name: "shane1521", tier: "D" }];
+  await fs.writeFile(dataPath, JSON.stringify(initial));
+  assert.equal((await post("/api/admin", { action: "clear_teams" })).status, 200);
+  const data = await (await fetch(`${baseUrl}/api/teams`)).json();
+  assert.deepEqual(data.teams.map((team) => [team.players.length, team.kills, team.leader]), Array(6).fill([0, 0, undefined]));
+  assert.equal(data.undrafted.length, 1);
+});
+
+test("set_leader adds or moves a player to the team and marks them leader", async () => {
+  const initial = defaultData();
+  initial.undrafted = [{ name: "shane1521", tier: "D" }];
+  await fs.writeFile(dataPath, JSON.stringify(initial));
+  assert.equal((await post("/api/admin", { action: "set_leader", team: "pink", name: "shane1521" })).status, 200);
+  assert.equal((await post("/api/admin", { action: "set_leader", team: "red", name: "NewLeader" })).status, 200);
+  assert.equal((await post("/api/admin", { action: "set_leader", team: "red", name: "shane1521" })).status, 409);
+  const data = await (await fetch(`${baseUrl}/api/teams`)).json();
+  const pink = data.teams.find((team) => team.id === "pink");
+  const red = data.teams.find((team) => team.id === "red");
+  assert.equal(pink.leader, "shane1521");
+  assert.deepEqual(pink.players.map((p) => p.name), ["shane1521"]);
+  assert.equal(red.leader, "NewLeader");
+  assert.equal(data.undrafted.length, 0);
+  await post("/api/admin", { action: "remove_player", name: "NewLeader" });
+  const after = await (await fetch(`${baseUrl}/api/teams`)).json();
+  assert.equal(after.teams.find((team) => team.id === "red").leader, undefined);
+});

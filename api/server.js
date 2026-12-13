@@ -146,9 +146,58 @@ function apiError(message, status = 400) {
   return Object.assign(new Error(message), { status });
 }
 
+function dropLeader(team, name) {
+  if (team && typeof team.leader === "string" && team.leader.toLowerCase() === name.toLowerCase()) delete team.leader;
+}
+
 function applyAdminAction(data, body) {
   const { action } = body;
   if (typeof action !== "string") throw apiError("Action is required");
+
+  if (action === "set_countdown") {
+    const { endsAt, title = "", channelId, messageId } = body;
+    if (!Number.isInteger(endsAt) || endsAt <= Date.now()) throw apiError("Countdown end must be a time in the future");
+    if (typeof title !== "string" || title.length > 80 || /[\u0000-\u001f\u007f]/.test(title)) {
+      throw apiError("Countdown title must be at most 80 characters");
+    }
+    for (const id of [channelId, messageId]) {
+      if (id !== undefined && (typeof id !== "string" || !/^\d{17,20}$/.test(id))) throw apiError("Invalid Discord ID");
+    }
+    data.countdown = { endsAt, title };
+    if (channelId && messageId) Object.assign(data.countdown, { channelId, messageId });
+    return;
+  }
+
+  if (action === "stop_countdown") {
+    if (!data.countdown) throw apiError("No countdown is running", 404);
+    delete data.countdown;
+    return;
+  }
+
+  if (action === "clear_teams") {
+    for (const team of data.teams) {
+      team.players = [];
+      team.kills = 0;
+      delete team.leader;
+    }
+    return;
+  }
+
+  if (action === "set_leader") {
+    const { name, team } = body;
+    if (!TEAM_IDS.has(team)) throw apiError("Unknown team");
+    if (!validName(name)) throw apiError("Name must be 3-20 letters, numbers, underscores, periods, or spaces");
+    const target = data.teams.find((item) => item.id === team);
+    const found = findPlayer(data, name);
+    if (found && found.team && found.team !== target) throw apiError("Player is already on another team", 409);
+    if (!found || !found.team) {
+      if (target.players.length >= 5) throw apiError("That team already has 5 players", 409);
+      if (found) found.list.splice(found.list.indexOf(found.player), 1);
+      target.players.push(found ? found.player : { name, tier: "" });
+    }
+    target.leader = (found ? found.player : target.players[target.players.length - 1]).name;
+    return;
+  }
 
   if (action === "add_player") {
     const { name, team = null, tier = "", discordId } = body;
@@ -181,6 +230,7 @@ function applyAdminAction(data, body) {
     if (!found) throw apiError("Player not found", 404);
 
     if (action === "remove_player") {
+      dropLeader(found.team, found.player.name);
       found.list.splice(found.list.indexOf(found.player), 1);
       return;
     }
@@ -195,6 +245,7 @@ function applyAdminAction(data, body) {
     }
     if (action === "undraft") {
       if (!found.team) throw apiError("Player is already undrafted");
+      dropLeader(found.team, found.player.name);
       found.list.splice(found.list.indexOf(found.player), 1);
       data.undrafted.push(found.player);
       return;
