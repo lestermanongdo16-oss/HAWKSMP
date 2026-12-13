@@ -10,6 +10,10 @@ const required = ["DISCORD_TOKEN", "CLIENT_ID"];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) throw new Error(`Missing environment variables: ${missing.join(", ")}`);
 
+const invalidDiscordIds = ["CLIENT_ID", ...(process.env.GUILD_ID ? ["GUILD_ID"] : [])]
+  .filter((key) => !/^\d{17,20}$/.test(process.env[key]));
+if (invalidDiscordIds.length) throw new Error(`Invalid Discord ID environment variables: ${invalidDiscordIds.join(", ")}`);
+
 const commandsPath = path.join(__dirname, "commands");
 const commands = fs.readdirSync(commandsPath)
   .filter((name) => name.endsWith(".js"))

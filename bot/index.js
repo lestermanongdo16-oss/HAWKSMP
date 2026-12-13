@@ -6,10 +6,16 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { Client, Collection, GatewayIntentBits, REST, Routes } = require("discord.js");
 
-const missingEnvironment = ["DISCORD_TOKEN", "API_URL", "API_KEY"]
+const missingEnvironment = ["DISCORD_TOKEN", "CLIENT_ID", "API_URL", "API_KEY"]
   .filter((name) => !process.env[name]);
 if (missingEnvironment.length) {
   throw new Error(`Missing environment variables: ${missingEnvironment.join(", ")}`);
+}
+
+const invalidDiscordIds = ["CLIENT_ID", ...(process.env.GUILD_ID ? ["GUILD_ID"] : [])]
+  .filter((name) => !/^\d{17,20}$/.test(process.env[name]));
+if (invalidDiscordIds.length) {
+  throw new Error(`Invalid Discord ID environment variables: ${invalidDiscordIds.join(", ")}`);
 }
 
 const commandsPath = path.join(__dirname, "commands");
@@ -22,10 +28,6 @@ for (const file of fs.readdirSync(commandsPath).filter((name) => name.endsWith("
 }
 
 async function registerCommands() {
-  if (!process.env.CLIENT_ID) {
-    console.warn("Skipping slash command registration: CLIENT_ID is not configured.");
-    return;
-  }
   const commands = [...client.commands.values()].map((command) => command.data.toJSON());
   const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);
   let route;
@@ -52,6 +54,8 @@ client.once("clientReady", () => {
   require("./liveRoster").resumeAll(client);
   registerCommands().catch((error) => {
     console.error("Could not register slash commands:", error.message);
+    client.destroy();
+    process.exitCode = 1;
   });
 });
 

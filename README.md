@@ -28,7 +28,7 @@ Set these values in `.env`:
 | --- | --- |
 | `DISCORD_TOKEN` | Bot token from the Developer Portal |
 | `CLIENT_ID` | Discord application ID |
-| `GUILD_ID` | Optional Discord server ID for instant guild command updates; leave empty for global commands |
+| `GUILD_ID` | Optional numeric Discord server ID for instant guild command updates; leave empty for global commands (may take up to an hour) |
 | `API_URL` | API base URL, e.g. `http://localhost:3000` |
 | `API_KEY` | Long random secret shared by the API and bot |
 | `ADMIN_ROLE_ID` | Optional Discord role allowed to administer players and kills; server owners and users with Administrator permission also work |
