@@ -4,64 +4,38 @@
     {
       "id": "yellow",
       "name": "Hearts of the Hawk",
-      "kills": 12,
-      "players": [
-        { "name": "Stevie", "tier": "HT1" },
-        { "name": "Alex", "tier": "LT2" },
-        { "name": "Sunfire", "tier": "HT3" }
-      ]
+      "kills": 0,
+      "players": []
     },
     {
       "id": "pink",
       "name": "Eyes of the Hawk",
-      "kills": 9,
-      "players": [
-        { "name": "Nova", "tier": "HT2" },
-        { "name": "Ember", "tier": "LT3" },
-        { "name": "Pixel", "tier": "LT4" }
-      ]
+      "kills": 0,
+      "players": []
     },
     {
       "id": "blue",
       "name": "Wings of the Hawk",
-      "kills": 7,
-      "players": [
-        { "name": "Frost", "tier": "HT1" },
-        { "name": "Kai", "tier": "HT3" },
-        { "name": "Raven", "tier": "LT1" },
-        { "name": "Sora", "tier": "LT5" }
-      ]
+      "kills": 0,
+      "players": []
     },
     {
       "id": "red",
       "name": "Talons of the Hawk",
-      "kills": 11,
-      "players": [
-        { "name": "Blaze", "tier": "HT2" },
-        { "name": "Talon", "tier": "LT2" },
-        { "name": "Ash", "tier": "HT4" }
-      ]
+      "kills": 0,
+      "players": []
     },
     {
       "id": "purple",
       "name": "Shadow of the Hawk",
-      "kills": 5,
-      "players": [
-        { "name": "Night", "tier": "HT1" },
-        { "name": "Vex", "tier": "LT1" },
-        { "name": "Luna", "tier": "HT2" },
-        { "name": "Ghost", "tier": "LT3" },
-        { "name": "Shade", "tier": "HT5" }
-      ]
+      "kills": 0,
+      "players": []
     },
     {
       "id": "green",
       "name": "Storm of the Hawk",
-      "kills": 3,
-      "players": [
-        { "name": "Cedar", "tier": "LT4" },
-        { "name": "Moss", "tier": "HT4" }
-      ]
+      "kills": 0,
+      "players": []
     }
   ],
   "undrafted": [

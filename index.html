@@ -69,6 +69,7 @@ footer{margin-top:32px;display:flex;justify-content:space-between;align-items:ce
 .note{margin-top:14px;padding:10px 12px;background:#3a1a1a;border:3px solid #a33;color:#ffb4a8;font-size:19px;display:none}
 </style></head><body><div class="wrap">
 <header><h1 class="px">HAWK SMP</h1><div class="tag">Choose your team • Fight • Unite • Soar</div></header>
+<div id="cd"></div>
 <h2 class="px">CURRENT LEADER</h2><div id="leader"></div>
 <div class="note" id="note"></div>
 <h2 class="px">LEADERBOARD</h2><div id="board"></div>
@@ -108,12 +109,23 @@ async function load(){
   try{ d = await getJSON(API_URL.replace(/\/$/,"")+"/api/teams"); live = Array.isArray(d.teams)&&d.teams.length>0; }catch{}
   if(!live){ try{ d = await getJSON("data.json"); }catch{ d = last || SAMPLE; } }
   if(!Array.isArray(d.undrafted)){try{d.undrafted=(await getJSON("data.json")).undrafted||[]}catch{d.undrafted=(last&&last.undrafted)||SAMPLE.undrafted||[]}}
-  last = d; render(d, live);
+  last = d; countdown = d.countdown || null; tick(); render(d, live);
 }
+let countdown = null;
+function tick(){
+  const el=$("cd"); if(!el) return;
+  if(!countdown){ el.innerHTML=""; return; }
+  const ms=countdown.endsAt-Date.now();
+  if(ms<=0){ el.innerHTML=`<div class="card leader" style="--c:#3cc063"><div><div class="lb px">THE SMP HAS STARTED!</div></div></div>`; return; }
+  const s=Math.floor(ms/1000), p=n=>String(n).padStart(2,"0");
+  const days=Math.floor(s/86400), hrs=Math.floor(s%86400/3600), min=Math.floor(s%3600/60), sec=s%60;
+  el.innerHTML=`<div class="card leader" style="--c:#f6b93b"><div style="width:100%;text-align:center"><div class="lb px">${esc(countdown.title||"SMP STARTS IN")}</div><div class="ln px">${days}d ${p(hrs)}h ${p(min)}m ${p(sec)}s</div></div></div>`;
+}
+setInterval(tick,1000);
 function merge(d){
   return TEAMS.map(t=>{
     const x=(d.teams||[]).find(z=>z.id===t.id)||{};
-    return {...t,kills:Number(x.kills)||0,players:(x.players||[]).slice(0,MAX_PLAYERS).map(p=>typeof p==="object"&&p?{name:String(p.name??""),tier:p.tier??"",avatar:p.avatar,java:p.java}:{name:String(p),tier:""})};
+    return {...t,leader:x.leader||"",kills:Number(x.kills)||0,players:(x.players||[]).slice(0,MAX_PLAYERS).map(p=>typeof p==="object"&&p?{name:String(p.name??""),tier:p.tier??"",avatar:p.avatar,java:p.java}:{name:String(p),tier:""})};
   });
 }
 function count(el,to){
@@ -140,7 +152,7 @@ function render(d,live){
   requestAnimationFrame(()=>{document.querySelectorAll(".bar i").forEach(e=>e.style.width=e.dataset.w+"%");document.querySelectorAll("[data-k]").forEach(e=>count(e,T.find(t=>t.id===e.dataset.k).kills));});
   // rosters
   $("rosters").innerHTML=TEAMS.map(t0=>{const t=T.find(x=>x.id===t0.id);let s="";
-   for(let i=0;i<MAX_PLAYERS;i++){const p=t.players[i];s+=p?`<div class="slot p" data-t="${t.id}" data-i="${i}"><span class="av">${esc((p.name[0]||"?").toUpperCase())}${img(p,48)}</span>${esc(p.name)}<span class="chev">›</span></div>`:`<div class="slot e"><span class="av">+</span>Open slot</div>`}
+   for(let i=0;i<MAX_PLAYERS;i++){const p=t.players[i];s+=p?`<div class="slot p" data-t="${t.id}" data-i="${i}"><span class="av">${esc((p.name[0]||"?").toUpperCase())}${img(p,48)}</span>${p.name===t.leader?"👑 ":""}${esc(p.name)}${p.name===t.leader?" <small>(Team Leader)</small>":""}<span class="chev">›</span></div>`:`<div class="slot e"><span class="av">+</span>Open slot</div>`}
    return `<div class="card team" style="--c:${t.color}"><div class="th"><img src="${t.icon}" alt=""><div class="nm">${esc(t.name)}</div><div class="cnt px">${t.players.length}/${MAX_PLAYERS}</div></div>${s}</div>`}).join("");
   // status
   $("dot").className="dot"+(live?" ok":""); $("st").textContent=live?"Live":"Offline";

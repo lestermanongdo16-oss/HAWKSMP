@@ -31,7 +31,7 @@ async function buildRoster() {
     const team = data.teams.find((item) => item.id === config.id) || { kills: 0, players: [] };
     const players = team.players.slice(0, 10);
     const lines = players.length
-      ? players.map((player) => `• ${player.name} (${formatTier(player.tier)})`).join("\n")
+      ? players.map((player) => `${team.leader === player.name ? "\ud83d\udc51 " : "• "}${player.name} (${formatTier(player.tier)})${team.leader === player.name ? " **Team Leader**" : ""}`).join("\n")
       : "No players yet";
     container
       .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
