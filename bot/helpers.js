@@ -113,7 +113,7 @@ async function getPlayer(name) {
   const wanted = name.toLowerCase();
   for (const team of data.teams) {
     const player = team.players.find((item) => item.name.toLowerCase() === wanted);
-    if (player) return { player, team };
+    if (player) return { player, team: { ...teamFor(team.id), ...team } };
   }
   const player = data.undrafted.find((item) => item.name.toLowerCase() === wanted);
   return player ? { player, team: null } : null;
