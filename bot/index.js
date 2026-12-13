@@ -13,7 +13,7 @@ if (missingEnvironment.length) {
 }
 
 const commandsPath = path.join(__dirname, "commands");
-const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates] });
 client.commands = new Collection();
 
 for (const file of fs.readdirSync(commandsPath).filter((name) => name.endsWith(".js"))) {
