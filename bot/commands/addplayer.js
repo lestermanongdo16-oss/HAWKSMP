@@ -11,21 +11,22 @@ const {
 const { apiRequest, embed, formatTier, teamFor, teamLabel, teams } = require("../helpers");
 
 const tierChoices = ["S", "A", "B", "C", "D", "F", ...Array.from({ length: 5 }, (_, i) => [`HT${i + 1}`, `LT${i + 1}`]).flat()]
-  .map((tier) => ({ name: tier, value: tier }));
+  .map((tier) => ({ label: tier, value: tier }));
+const tierOptions = [{ label: "Unranked", value: "unranked" }, ...tierChoices];
 
 async function chooseTiers(interaction) {
   const menu = new StringSelectMenuBuilder()
     .setCustomId("addplayer-tier")
-    .setPlaceholder("Pumili ng zero o higit pang tier")
-    .setMinValues(0)
-    .setMaxValues(tierChoices.length)
-    .addOptions(tierChoices);
+    .setPlaceholder("Pumili ng Unranked o isa o higit pang tier")
+    .setMinValues(1)
+    .setMaxValues(tierOptions.length)
+    .addOptions(tierOptions);
   const confirm = new ButtonBuilder()
     .setCustomId("addplayer-confirm")
     .setLabel("Idagdag ang player")
     .setStyle(ButtonStyle.Success);
   const reply = await interaction.editReply({
-    content: "Piliin ang lahat ng tier para sa player. Iwanang walang pinili para sa Unranked, pagkatapos ay kumpirmahin.",
+    content: "Piliin ang Unranked o lahat ng tier para sa player, pagkatapos ay kumpirmahin.",
     components: [
       new ActionRowBuilder().addComponents(menu),
       new ActionRowBuilder().addComponents(confirm)
@@ -41,7 +42,9 @@ async function chooseTiers(interaction) {
     collector.on("collect", async (component) => {
       try {
         if (component.isStringSelectMenu() && component.customId === "addplayer-tier") {
-          selected = component.values;
+          selected = component.values.includes("unranked")
+            ? []
+            : component.values;
           await component.deferUpdate();
         } else if (component.isButton() && component.customId === "addplayer-confirm") {
           await component.deferUpdate();
