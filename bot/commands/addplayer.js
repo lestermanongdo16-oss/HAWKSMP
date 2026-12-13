@@ -4,6 +4,7 @@ const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  MessageFlags,
   PermissionsBitField,
   SlashCommandBuilder,
   StringSelectMenuBuilder
@@ -103,7 +104,7 @@ module.exports = {
     const discordUser = interaction.options.getUser("dc", true);
     if (discordUser.bot) throw new Error("Choose a human Discord member, not a bot.");
 
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const tier = await chooseTiers(interaction);
     if (tier === null) {
       await interaction.editReply({ content: "Timed out. Run `/addplayer` again.", components: [] });

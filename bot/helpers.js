@@ -1,6 +1,6 @@
 "use strict";
 
-const { EmbedBuilder } = require("discord.js");
+const { EmbedBuilder, MessageFlags } = require("discord.js");
 const teams = require("../shared/teams");
 
 const API_URL = process.env.API_URL || "http://localhost:3000";
@@ -63,15 +63,18 @@ function isAdmin(interaction) {
 }
 
 async function replyError(interaction, error, ephemeral = true) {
-  const response = { embeds: [embed("Something went wrong", error.message || "Please try again later.")], ephemeral };
-  if (interaction.deferred || interaction.replied) await interaction.editReply({ embeds: response.embeds });
-  else await interaction.reply(response);
+  const embeds = [embed("Something went wrong", error.message || "Please try again later.")];
+  if (interaction.deferred || interaction.replied) await interaction.editReply({ embeds });
+  else await interaction.reply({
+    embeds,
+    ...(ephemeral ? { flags: MessageFlags.Ephemeral } : {})
+  });
 }
 
 async function replyAdminDenied(interaction) {
   await interaction.reply({
     embeds: [embed("Admin only", "You need the configured HAWK SMP admin role to use this command.")],
-    ephemeral: true
+    flags: MessageFlags.Ephemeral
   });
 }
 
