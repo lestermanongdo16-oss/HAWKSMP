@@ -44,17 +44,15 @@ module.exports = {
       .addMediaGalleryComponents(new MediaGalleryBuilder().addItems({ media: { url: "attachment://hawk-announcement.png" } }))
       .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
       .addTextDisplayComponents(new TextDisplayBuilder().setContent(text));
-    if (role) {
-      container
-        .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(`<@&${role.id}>`));
-    }
 
+    if (role) {
+      await target.send({ content: `<@&${role.id}>`, allowedMentions: { roles: [role.id], parse: [] } });
+    }
     await target.send({
       flags: MessageFlags.IsComponentsV2,
       components: [container],
       files: [new AttachmentBuilder(BANNER, { name: "hawk-announcement.png" })],
-      allowedMentions: { roles: role ? [role.id] : [], parse: [] }
+      allowedMentions: { parse: [] }
     });
     await interaction.editReply({
       embeds: [embed("Announcement sent", role ? `Posted in ${target} and tagged ${role}.` : `Posted in ${target}.`, null)]
