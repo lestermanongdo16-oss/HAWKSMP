@@ -28,20 +28,21 @@ Set these values in `.env`:
 | --- | --- |
 | `DISCORD_TOKEN` | Bot token from the Developer Portal |
 | `CLIENT_ID` | Discord application ID |
-| `GUILD_ID` | Discord server ID used to register commands |
+| `GUILD_ID` | Optional Discord server ID for instant guild command updates; leave empty for global commands |
 | `API_URL` | API base URL, e.g. `http://localhost:3000` |
 | `API_KEY` | Long random secret shared by the API and bot |
-| `ADMIN_ROLE_ID` | Discord role allowed to administer players and kills |
+| `ADMIN_ROLE_ID` | Optional Discord role allowed to administer players and kills; server owners and users with Administrator permission also work |
 
 Start the API and bot in separate terminals:
 
 ```sh
 npm run start:api
-npm run deploy-commands
 npm run start:bot
 ```
 
-Slash commands are registered to `GUILD_ID`. The bot logs in with guild-only intents. Admin actions are role-gated; `/player` and `/roster` are public, and `/skin` is available to a player for their own matching Discord display name or to an admin for any player.
+Starting the bot automatically registers all slash commands. `npm run deploy-commands` can still be used separately to register or refresh commands without starting the bot.
+
+With `GUILD_ID` set, slash commands are registered only in that guild for instant updates. Without `GUILD_ID`, they are registered globally and can take up to an hour to appear in Discord. The bot logs in with guild-only intents. Admin actions are role-gated; `/player` and `/roster` are public, and `/skin` is available to a player for their own matching Discord display name or to an admin for any player.
 
 ## API and addon integration
 
@@ -54,7 +55,7 @@ Slash commands are registered to `GUILD_ID`. The bot logs in with guild-only int
 
 ## Deploy
 
-Deploy the API and bot as separate Node services on Render, Railway, or another Node host. Set the environment variables for both services; use the same `API_KEY`, set the bot's `API_URL` to the public API URL, and set the API's `PORT` through the host. Mount a persistent disk/volume at the repository data location so `data.json` survives restarts and deployments. Run `npm run deploy-commands` once after configuring the bot (and again when slash command definitions change). The website can be deployed independently from the repository root to Netlify or GitHub Pages; set `API_URL` in the inline website script to the public API URL.
+Deploy the API and bot as separate Node services on Render, Railway, or another Node host. The bot service can run the default `npm start` (or `npm run start:bot`); set the API service's start command to `npm run start:api`. Set the environment variables for both services; use the same `API_KEY`, set the bot's `API_URL` to the public API URL, and set the API's `PORT` through the host. Mount a persistent disk/volume at the repository data location so `data.json` survives restarts and deployments. The bot registers commands automatically on startup when `CLIENT_ID` is set; `npm run deploy-commands` is also available for a manual refresh. The website can be deployed independently from the repository root to Netlify or GitHub Pages; set `API_URL` in the inline website script to the public API URL.
 
 ## Test checklist
 

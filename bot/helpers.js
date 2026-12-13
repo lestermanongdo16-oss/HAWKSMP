@@ -49,6 +49,8 @@ function embed(title, description, team) {
 }
 
 function isAdmin(interaction) {
+  if (interaction.member?.permissions?.has?.("Administrator")) return true;
+  if (interaction.guild?.ownerId && interaction.member?.id === interaction.guild.ownerId) return true;
   if (!process.env.ADMIN_ROLE_ID) return false;
   const roles = interaction.member?.roles;
   if (roles?.cache) return roles.cache.has(process.env.ADMIN_ROLE_ID);

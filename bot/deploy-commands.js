@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { REST, Routes } = require("discord.js");
 
-const required = ["DISCORD_TOKEN", "CLIENT_ID", "GUILD_ID"];
+const required = ["DISCORD_TOKEN", "CLIENT_ID"];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) throw new Error(`Missing environment variables: ${missing.join(", ")}`);
 
@@ -16,8 +16,12 @@ const commands = fs.readdirSync(commandsPath)
   .map((name) => require(path.join(commandsPath, name)).data.toJSON());
 
 const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);
-rest.put(Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID), { body: commands })
-  .then(() => console.log(`Registered ${commands.length} HAWK SMP slash commands.`))
+const route = process.env.GUILD_ID
+  ? Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID)
+  : Routes.applicationCommands(process.env.CLIENT_ID);
+
+rest.put(route, { body: commands })
+  .then(() => console.log(`Registered ${commands.length} HAWK SMP slash commands ${process.env.GUILD_ID ? "for guild " + process.env.GUILD_ID : "globally"}.`))
   .catch((error) => {
     console.error("Could not register slash commands:", error.message);
     process.exitCode = 1;
