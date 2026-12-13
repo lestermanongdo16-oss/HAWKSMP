@@ -2,24 +2,54 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { apiRequest, embed, formatTier, teams } = require("./helpers");
+const {
+  AttachmentBuilder,
+  ContainerBuilder,
+  MediaGalleryBuilder,
+  MessageFlags,
+  SeparatorBuilder,
+  SeparatorSpacingSize,
+  TextDisplayBuilder
+} = require("discord.js");
+const { apiRequest, formatTier, teams } = require("./helpers");
 
 const STATE_PATH = process.env.ROSTER_STATE_PATH || path.join(__dirname, "..", "roster-live.json");
 const MIN_SECONDS = 10;
 const MAX_SECONDS = 3600;
 const timers = new Map();
 
-async function buildRosterEmbed() {
+const DATA_URL = /^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/;
+
+// Builds the roster as a Components V2 message: one container with, per team,
+// its name and kills, its players, and a gallery of the players' avatars.
+async function buildRoster() {
   const data = await apiRequest("/api/teams");
-  const card = embed("HAWK SMP · Team roster", "Current kills and drafted players.", null);
+  const files = [];
+  const container = new ContainerBuilder().setAccentColor(0xbd8b24)
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent("# HAWK SMP · Team roster\nCurrent kills and drafted players."));
   for (const config of teams) {
-    const team = data.teams.find((item) => item.id === config.id);
-    const members = team.players.length
-      ? team.players.map((player) => `• ${player.name} (${formatTier(player.tier)})`).join("\n")
+    const team = data.teams.find((item) => item.id === config.id) || { kills: 0, players: [] };
+    const players = team.players.slice(0, 10);
+    const lines = players.length
+      ? players.map((player) => `• ${player.name} (${formatTier(player.tier)})`).join("\n")
       : "No players yet";
-    card.addFields({ name: `${config.emoji} ${config.name} · ${team.kills} kills`, value: members, inline: true });
+    container
+      .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## ${config.emoji} ${config.name} · ${team.kills} kills\n${lines}`));
+    const items = [];
+    for (const player of players) {
+      const match = typeof player.avatar === "string" ? DATA_URL.exec(player.avatar) : null;
+      if (match) {
+        const name = `avatar-${files.length}.png`;
+        files.push(new AttachmentBuilder(Buffer.from(match[1], "base64"), { name }));
+        items.push({ media: { url: `attachment://${name}` }, description: player.name });
+      } else if (player.java) {
+        items.push({ media: { url: `https://mc-heads.net/avatar/${encodeURIComponent(player.java)}/128` }, description: player.name });
+      }
+    }
+    if (items.length) container.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(items));
   }
-  return card;
+  return { flags: MessageFlags.IsComponentsV2, components: [container], files, allowedMentions: { parse: [] } };
 }
 
 function loadState() {
@@ -43,9 +73,9 @@ function stop(channelId) {
 async function refresh(client, entry) {
   try {
     const channel = await client.channels.fetch(entry.channelId);
-    const card = await buildRosterEmbed();
+    const payload = await buildRoster();
     const message = await channel.messages.fetch(entry.messageId);
-    await message.edit({ embeds: [card] });
+    await message.edit({ ...payload, attachments: [] });
   } catch (error) {
     if ([10003, 10008, 50001, 50013].includes(error.code)) {
       stop(entry.channelId);
@@ -63,8 +93,7 @@ function schedule(client, entry) {
 }
 
 async function startLive(client, channel, seconds) {
-  const card = await buildRosterEmbed();
-  const message = await channel.send({ embeds: [card] });
+  const message = await channel.send(await buildRoster());
   const entry = { channelId: channel.id, messageId: message.id, seconds };
   saveState([...loadState().filter((item) => item.channelId !== channel.id), entry]);
   schedule(client, entry);
@@ -75,4 +104,4 @@ function resumeAll(client) {
   for (const entry of loadState()) schedule(client, entry);
 }
 
-module.exports = { MAX_SECONDS, MIN_SECONDS, buildRosterEmbed, resumeAll, startLive };
+module.exports = { MAX_SECONDS, MIN_SECONDS, buildRoster, resumeAll, startLive };
