@@ -5,11 +5,11 @@ const {
   ButtonBuilder,
   ButtonStyle,
   MessageFlags,
-  PermissionsBitField,
   SlashCommandBuilder,
   StringSelectMenuBuilder
 } = require("discord.js");
 const { apiRequest, embed, formatTier, teamFor, teamLabel, teams } = require("../helpers");
+const { assignTeamRole } = require("../teamRoles");
 
 const tierChoices = ["S", "A", "B", "C", "D", "F", ...Array.from({ length: 5 }, (_, i) => [`HT${i + 1}`, `LT${i + 1}`]).flat()]
   .map((tier) => ({ label: tier, value: tier }));
@@ -60,32 +60,6 @@ async function chooseTiers(interaction) {
       resolve(reason === "confirmed" ? selected : null);
     });
   });
-}
-
-async function assignTeamRole(guild, memberId, team) {
-  const botMember = await guild.members.fetchMe();
-  if (!botMember.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
-    throw new Error("Give the bot the Manage Roles permission.");
-  }
-
-  const member = await guild.members.fetch(memberId);
-  let role = guild.roles.cache.find((candidate) => candidate.name === team.name);
-  if (!role) {
-    role = await guild.roles.create({
-      name: team.name,
-      color: team.color,
-      reason: "HAWK SMP team role created by /addplayer"
-    });
-  }
-
-  await member.roles.add(role, "HAWK SMP team assignment via /addplayer");
-  const otherTeamRoles = teams
-    .filter((other) => other.id !== team.id)
-    .map((other) => guild.roles.cache.find((candidate) => candidate.name === other.name))
-    .filter((otherRole) => otherRole && member.roles.cache.has(otherRole.id));
-  if (otherTeamRoles.length) {
-    await member.roles.remove(otherTeamRoles, "HAWK SMP team changed via /addplayer");
-  }
 }
 
 module.exports = {

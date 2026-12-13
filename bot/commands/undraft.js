@@ -1,7 +1,8 @@
 "use strict";
 
 const { SlashCommandBuilder } = require("discord.js");
-const { apiRequest, autocompletePlayers, embed } = require("../helpers");
+const { apiRequest, autocompletePlayers, embed, getPlayer } = require("../helpers");
+const { removeLeaderRole, removeTeamRoles } = require("../teamRoles");
 
 module.exports = {
   adminOnly: true,
@@ -13,7 +14,28 @@ module.exports = {
   async execute(interaction) {
     await interaction.deferReply({ ephemeral: true });
     const name = interaction.options.getString("player");
+    const found = await getPlayer(name);
     await apiRequest("/api/admin", { method: "POST", body: { action: "undraft", name } });
-    await interaction.editReply({ embeds: [embed("Player undrafted", `**${name}** is now undrafted.`)] });
+    const roleWarnings = [];
+    if (found?.player.discordId) {
+      try {
+        await removeTeamRoles(interaction.guild, found.player.discordId);
+      } catch (error) {
+        console.error(`Player ${name} was undrafted but team role removal failed:`, error.message);
+        roleWarnings.push(`Couldn't remove the team role: ${error.message}`);
+      }
+      if (found.team?.leader?.toLowerCase() === found.player.name.toLowerCase()) {
+        try {
+          await removeLeaderRole(interaction.guild, found.player.discordId, found.team);
+        } catch (error) {
+          console.error(`Player ${name} was undrafted but leader role removal failed:`, error.message);
+          roleWarnings.push(`Couldn't remove the leader role: ${error.message}`);
+        }
+      }
+    }
+    const warning = roleWarnings.length ? `\n\n⚠️ ${roleWarnings.join("\n⚠️ ")}` : "";
+    await interaction.editReply({
+      embeds: [embed("Player undrafted", `**${name}** is now undrafted.${warning}`)]
+    });
   }
 };
