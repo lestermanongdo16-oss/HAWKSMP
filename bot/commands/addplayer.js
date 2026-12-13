@@ -1,7 +1,7 @@
 "use strict";
 
 const { SlashCommandBuilder } = require("discord.js");
-const { apiRequest, autocompleteTeams, embed, teamFor, teamLabel } = require("../helpers");
+const { apiRequest, embed, teamFor, teamLabel, teams } = require("../helpers");
 
 const tierChoices = [
   { name: "Unranked", value: "unranked" },
@@ -15,9 +15,11 @@ module.exports = {
     .setName("addplayer")
     .setDescription("Add a player to a team or the undrafted list")
     .addStringOption((option) => option.setName("name").setDescription("Player name").setRequired(true))
-    .addStringOption((option) => option.setName("team").setDescription("Team (leave empty for undrafted)").setAutocomplete(true))
+    .addStringOption((option) => option
+      .setName("team")
+      .setDescription("Team (leave empty for undrafted)")
+      .addChoices(...teams.map((team) => ({ name: teamLabel(team), value: team.id }))))
     .addStringOption((option) => option.setName("tier").setDescription("Player tier").addChoices(...tierChoices)),
-  autocomplete: autocompleteTeams,
   async execute(interaction) {
     await interaction.deferReply({ ephemeral: true });
     const teamId = interaction.options.getString("team");
