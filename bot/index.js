@@ -49,6 +49,7 @@ async function registerCommands() {
 
 client.once("clientReady", () => {
   console.log(`HAWK SMP bot ready as ${client.user.tag}`);
+  require("./liveRoster").resumeAll(client);
   registerCommands().catch((error) => {
     console.error("Could not register slash commands:", error.message);
   });
