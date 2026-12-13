@@ -31,6 +31,11 @@ async function registerCommands() {
   let route;
   if (process.env.GUILD_ID) {
     await rest.put(Routes.applicationCommands(process.env.CLIENT_ID), { body: [] });
+    for (const guild of client.guilds.cache.values()) {
+      if (guild.id !== process.env.GUILD_ID) {
+        await rest.put(Routes.applicationGuildCommands(process.env.CLIENT_ID, guild.id), { body: [] });
+      }
+    }
     route = Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID);
   } else {
     for (const guild of client.guilds.cache.values()) {
@@ -39,7 +44,7 @@ async function registerCommands() {
     route = Routes.applicationCommands(process.env.CLIENT_ID);
   }
   await rest.put(route, { body: commands });
-  console.log(`Registered ${commands.length} HAWK SMP slash commands ${process.env.GUILD_ID ? "for guild " + process.env.GUILD_ID : "globally"}.`);
+  console.log(`Registered ${commands.length} HAWK SMP slash commands ${process.env.GUILD_ID ? `for guild ${process.env.GUILD_ID}` : "globally"}; stale command scopes cleared.`);
 }
 
 client.once("ready", () => {

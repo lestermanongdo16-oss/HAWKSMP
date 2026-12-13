@@ -25,7 +25,7 @@ if (process.env.GUILD_ID) {
 
 registration
   .then(() => rest.put(route, { body: commands }))
-  .then(() => console.log(`Registered ${commands.length} HAWK SMP slash commands ${process.env.GUILD_ID ? "for guild " + process.env.GUILD_ID : "globally"}.`))
+  .then(() => console.log(`Registered ${commands.length} HAWK SMP slash commands ${process.env.GUILD_ID ? `for guild ${process.env.GUILD_ID}` : "globally"}.`))
   .catch((error) => {
     console.error("Could not register slash commands:", error.message);
     process.exitCode = 1;
