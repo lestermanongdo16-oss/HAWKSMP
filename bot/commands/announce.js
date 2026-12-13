@@ -1,7 +1,20 @@
 "use strict";
 
-const { ChannelType, MessageFlags, SlashCommandBuilder } = require("discord.js");
+const path = require("node:path");
+const {
+  AttachmentBuilder,
+  ChannelType,
+  ContainerBuilder,
+  MediaGalleryBuilder,
+  MessageFlags,
+  SeparatorBuilder,
+  SeparatorSpacingSize,
+  SlashCommandBuilder,
+  TextDisplayBuilder
+} = require("discord.js");
 const { embed } = require("../helpers");
+
+const BANNER = path.join(__dirname, "..", "..", "assets", "hawk-announcement.png");
 
 module.exports = {
   adminOnly: true,
@@ -12,7 +25,7 @@ module.exports = {
       .setName("text")
       .setDescription("Announcement text")
       .setRequired(true)
-      .setMaxLength(2000))
+      .setMaxLength(3000))
     .addRoleOption((option) => option
       .setName("tag")
       .setDescription("Role to ping with the announcement"))
@@ -24,15 +37,22 @@ module.exports = {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const text = interaction.options.getString("text");
     const role = interaction.options.getRole("tag");
-    const logo = interaction.client.user.displayAvatarURL({ extension: "png", size: 256 });
-    const card = embed("Announcement", text, null)
-      .setAuthor({ name: "HAWK SMP", iconURL: logo })
-      .setThumbnail(logo);
     const target = interaction.options.getChannel("channel") || interaction.channel;
+
+    const container = new ContainerBuilder()
+      .setAccentColor(0xe23d3d)
+      .addMediaGalleryComponents(new MediaGalleryBuilder().addItems({ media: { url: "attachment://hawk-announcement.png" } }))
+      .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(text));
+
+    if (role) {
+      await target.send({ content: `<@&${role.id}>`, allowedMentions: { roles: [role.id], parse: [] } });
+    }
     await target.send({
-      content: role ? `<@&${role.id}>` : undefined,
-      embeds: [card],
-      allowedMentions: { roles: role ? [role.id] : [], parse: [] }
+      flags: MessageFlags.IsComponentsV2,
+      components: [container],
+      files: [new AttachmentBuilder(BANNER, { name: "hawk-announcement.png" })],
+      allowedMentions: { parse: [] }
     });
     await interaction.editReply({
       embeds: [embed("Announcement sent", role ? `Posted in ${target} and tagged ${role}.` : `Posted in ${target}.`, null)]
