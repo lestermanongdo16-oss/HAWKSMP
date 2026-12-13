@@ -47,7 +47,7 @@ async function registerCommands() {
   console.log(`Registered ${commands.length} HAWK SMP slash commands ${process.env.GUILD_ID ? `for guild ${process.env.GUILD_ID}` : "globally"}; stale command scopes cleared.`);
 }
 
-client.once("ready", () => {
+client.once("clientReady", () => {
   console.log(`HAWK SMP bot ready as ${client.user.tag}`);
   registerCommands().catch((error) => {
     console.error("Could not register slash commands:", error.message);
