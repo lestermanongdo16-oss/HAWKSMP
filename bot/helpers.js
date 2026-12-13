@@ -53,13 +53,19 @@ function embed(title, description, team) {
     .setFooter({ text: "HAWK SMP" });
 }
 
-function isAdmin(interaction) {
+function isOwnerAdmin(interaction) {
   if (interaction.member?.permissions?.has?.("Administrator")) return true;
   if (interaction.guild?.ownerId && interaction.member?.id === interaction.guild.ownerId) return true;
   if (!process.env.ADMIN_ROLE_ID) return false;
   const roles = interaction.member?.roles;
   if (roles?.cache) return roles.cache.has(process.env.ADMIN_ROLE_ID);
   return Array.isArray(roles) && roles.includes(process.env.ADMIN_ROLE_ID);
+}
+
+function isAdmin(interaction) {
+  if (isOwnerAdmin(interaction)) return true;
+  const id = interaction.user?.id || interaction.member?.id;
+  return Boolean(id) && require("./adminStore").list().includes(id);
 }
 
 async function replyError(interaction, error, ephemeral = true) {
@@ -127,6 +133,7 @@ module.exports = {
   formatTier,
   getPlayer,
   isAdmin,
+  isOwnerAdmin,
   replyAdminDenied,
   replyError,
   teamFor,
