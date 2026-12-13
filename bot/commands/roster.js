@@ -2,7 +2,7 @@
 
 const { ChannelType, MessageFlags, SlashCommandBuilder } = require("discord.js");
 const { embed, isAdmin } = require("../helpers");
-const { MAX_SECONDS, MIN_SECONDS, buildRosterEmbed, startLive } = require("../liveRoster");
+const { MAX_SECONDS, MIN_SECONDS, buildRoster, startLive } = require("../liveRoster");
 
 module.exports = {
   adminOnly: false,
@@ -22,7 +22,7 @@ module.exports = {
     const channel = interaction.options.getChannel("channel");
     if (!channel) {
       await interaction.deferReply();
-      await interaction.editReply({ embeds: [await buildRosterEmbed()] });
+      await interaction.editReply(await buildRoster());
       return;
     }
     if (!isAdmin(interaction)) {
