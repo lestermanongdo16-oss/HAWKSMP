@@ -77,6 +77,9 @@ test("admin actions enforce unique names, team capacity, and valid tiers", async
   const response = await post("/api/admin", { action: "add_player", name: "stevie", team: null });
   assert.equal(response.status, 409);
 
+  const leadingSpace = await post("/api/admin", { action: "add_player", name: " Morgan", team: null });
+  assert.equal(leadingSpace.status, 400);
+
   const invalidTier = await post("/api/admin", { action: "add_player", name: "Morgan", team: "yellow", tier: "HT6" });
   assert.equal(invalidTier.status, 400);
   const newlineName = await post("/api/admin", { action: "add_player", name: "Morgan\n", team: null });

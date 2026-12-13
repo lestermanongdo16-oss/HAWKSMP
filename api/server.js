@@ -22,12 +22,14 @@ function validateTier(tier) {
 }
 
 function validName(name) {
-  return typeof name === "string" && name.length >= 3 && name.length <= 20 &&
+  return typeof name === "string" && name.trim().length >= 3 && name.length <= 20 &&
+    name === name.trim() &&
     [...name].every((character) => /[A-Za-z0-9_. ]/.test(character));
 }
 
 function validJavaName(name) {
-  return typeof name === "string" && name.length >= 3 && name.length <= 16 &&
+  return typeof name === "string" && name.trim().length >= 3 && name.length <= 16 &&
+    name === name.trim() &&
     [...name].every((character) => /[A-Za-z0-9_]/.test(character));
 }
 
@@ -51,16 +53,33 @@ function validPngDataUri(value) {
 function findPlayer(data, name) {
   const wanted = name.toLowerCase();
   for (const team of data.teams) {
-    const player = team.players.find((item) => item.name.toLowerCase() === wanted);
+    const player = team.players.find((item) =>
+      item && typeof item.name === "string" && item.name.toLowerCase() === wanted
+    );
     if (player) return { player, team, list: team.players };
   }
-  const player = data.undrafted.find((item) => item.name.toLowerCase() === wanted);
+  const player = data.undrafted.find((item) =>
+    item && typeof item.name === "string" && item.name.toLowerCase() === wanted
+  );
   return player ? { player, team: null, list: data.undrafted } : null;
 }
 
 function ensureDataShape(data) {
   if (!data || !Array.isArray(data.teams) || !Array.isArray(data.undrafted)) {
     throw new Error("Stored data.json has an invalid shape");
+  }
+  for (const team of data.teams) {
+    if (!team || typeof team.id !== "string" || !TEAM_IDS.has(team.id) ||
+        typeof team.name !== "string" || !Array.isArray(team.players) ||
+        !Number.isInteger(team.kills) || team.kills < 0) {
+      throw new Error("Stored data.json has an invalid team");
+    }
+  }
+  for (const player of [...data.teams.flatMap((team) => team.players), ...data.undrafted]) {
+    if (!player || typeof player.name !== "string" || !validName(player.name) ||
+        (Object.hasOwn(player, "tier") && !validateTier(player.tier))) {
+      throw new Error("Stored data.json has an invalid player");
+    }
   }
   return data;
 }
