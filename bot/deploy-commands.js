@@ -16,11 +16,15 @@ const commands = fs.readdirSync(commandsPath)
   .map((name) => require(path.join(commandsPath, name)).data.toJSON());
 
 const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);
-const route = process.env.GUILD_ID
-  ? Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID)
-  : Routes.applicationCommands(process.env.CLIENT_ID);
+let registration = Promise.resolve();
+let route = Routes.applicationCommands(process.env.CLIENT_ID);
+if (process.env.GUILD_ID) {
+  registration = rest.put(route, { body: [] });
+  route = Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID);
+}
 
-rest.put(route, { body: commands })
+registration
+  .then(() => rest.put(route, { body: commands }))
   .then(() => console.log(`Registered ${commands.length} HAWK SMP slash commands ${process.env.GUILD_ID ? "for guild " + process.env.GUILD_ID : "globally"}.`))
   .catch((error) => {
     console.error("Could not register slash commands:", error.message);
