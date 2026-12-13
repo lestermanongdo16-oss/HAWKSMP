@@ -24,10 +24,14 @@ module.exports = {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const text = interaction.options.getString("text");
     const role = interaction.options.getRole("tag");
+    const logo = interaction.client.user.displayAvatarURL({ extension: "png", size: 256 });
+    const card = embed("Announcement", text, null)
+      .setAuthor({ name: "HAWK SMP", iconURL: logo })
+      .setThumbnail(logo);
     const target = interaction.options.getChannel("channel") || interaction.channel;
     await target.send({
       content: role ? `<@&${role.id}>` : undefined,
-      embeds: [embed("HAWK SMP · Announcement", text, null)],
+      embeds: [card],
       allowedMentions: { roles: role ? [role.id] : [], parse: [] }
     });
     await interaction.editReply({
