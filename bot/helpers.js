@@ -64,11 +64,16 @@ function isAdmin(interaction) {
 
 async function replyError(interaction, error, ephemeral = true) {
   const embeds = [embed("Something went wrong", error.message || "Please try again later.")];
-  if (interaction.deferred || interaction.replied) await interaction.editReply({ embeds });
-  else await interaction.reply({
-    embeds,
-    ...(ephemeral ? { flags: MessageFlags.Ephemeral } : {})
-  });
+  try {
+    if (interaction.deferred || interaction.replied) await interaction.editReply({ embeds });
+    else await interaction.reply({
+      embeds,
+      ...(ephemeral ? { flags: MessageFlags.Ephemeral } : {})
+    });
+  } catch (replyErr) {
+    // Interaction expired (10062) or already acknowledged (40060); nothing more to do.
+    console.error("Could not send error reply:", replyErr.message);
+  }
 }
 
 async function replyAdminDenied(interaction) {

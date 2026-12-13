@@ -54,6 +54,10 @@ client.once("clientReady", () => {
   });
 });
 
+process.on("unhandledRejection", (error) => {
+  console.error("Unhandled rejection:", error?.stack || error);
+});
+
 client.on("interactionCreate", async (interaction) => {
   if (interaction.isAutocomplete()) {
     const command = client.commands.get(interaction.commandName);
@@ -61,7 +65,7 @@ client.on("interactionCreate", async (interaction) => {
     try {
       await command.autocomplete(interaction);
     } catch {
-      if (!interaction.responded) await interaction.respond([]);
+      if (!interaction.responded) await interaction.respond([]).catch(() => {});
     }
     return;
   }
