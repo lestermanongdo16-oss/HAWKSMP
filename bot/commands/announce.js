@@ -1,20 +1,13 @@
 "use strict";
 
-const path = require("node:path");
 const {
   AttachmentBuilder,
   ChannelType,
-  ContainerBuilder,
-  MediaGalleryBuilder,
   MessageFlags,
-  SeparatorBuilder,
-  SeparatorSpacingSize,
   SlashCommandBuilder,
-  TextDisplayBuilder
 } = require("discord.js");
 const { embed } = require("../helpers");
-
-const BANNER = path.join(__dirname, "..", "..", "assets", "hawk-announcement.png");
+const { renderAnnouncementCard } = require("../announcementCard");
 
 module.exports = {
   adminOnly: true,
@@ -38,20 +31,20 @@ module.exports = {
     const text = interaction.options.getString("text");
     const role = interaction.options.getRole("tag");
     const target = interaction.options.getChannel("channel") || interaction.channel;
-
-    const container = new ContainerBuilder()
-      .setAccentColor(0xe23d3d)
-      .addMediaGalleryComponents(new MediaGalleryBuilder().addItems({ media: { url: "attachment://hawk-announcement.png" } }))
-      .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(text));
+    const card = await renderAnnouncementCard({
+      label: "Announcement",
+      title: text,
+      sections: []
+    });
 
     if (role) {
       await target.send({ content: `<@&${role.id}>`, allowedMentions: { roles: [role.id], parse: [] } });
     }
     await target.send({
-      flags: MessageFlags.IsComponentsV2,
-      components: [container],
-      files: [new AttachmentBuilder(BANNER, { name: "hawk-announcement.png" })],
+      files: [new AttachmentBuilder(card.buffer, {
+        name: "hawk-announcement.png",
+        description: card.description
+      })],
       allowedMentions: { parse: [] }
     });
     await interaction.editReply({

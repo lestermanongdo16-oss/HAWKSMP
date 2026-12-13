@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { MessageFlags } = require("discord.js");
+const sharp = require("sharp");
 const setRules = require("../bot/commands/setrules");
 
 test("/setrules posts a themed rule card with its punishment", async () => {
@@ -34,13 +34,12 @@ test("/setrules posts a themed rule card with its punishment", async () => {
 
   await setRules.execute(interaction);
 
-  assert.equal(postedMessage.flags, MessageFlags.IsComponentsV2);
   assert.equal(postedMessage.files[0].name, "hawk-announcement.png");
-  assert.deepEqual(postedMessage.allowedMentions, { parse: [] });
-  const ruleText = postedMessage.components[0].toJSON().components
-    .find((component) => component.type === 10).content;
-  assert.match(ruleText, /RULE 1: Be respectful/);
-  assert.match(ruleText, /Treat other players with respect\./);
-  assert.match(ruleText, /\*\*Punishment\*\*\nTemporary mute\./);
+  assert.match(postedMessage.files[0].description, /Rule 1: Be respectful/);
+  assert.match(postedMessage.files[0].description, /Treat other players with respect\./);
+  assert.match(postedMessage.files[0].description, /Punishment\nTemporary mute\./);
+  const image = await sharp(postedMessage.files[0].attachment).metadata();
+  assert.equal(image.width, 960);
+  assert.ok(image.height > 200);
   assert.match(confirmation.embeds[0].data.description, /rules-channel/);
 });
