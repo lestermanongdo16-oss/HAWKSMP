@@ -7,7 +7,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "start": "npm run start:bot",
+    "start": "node start.js",
     "start:api": "node -r dotenv/config api/server.js",
     "start:bot": "node bot/index.js",
     "deploy-commands": "node bot/deploy-commands.js",
